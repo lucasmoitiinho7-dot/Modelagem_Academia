@@ -1,0 +1,649 @@
+-- Gerado por Oracle SQL Developer Data Modeler 24.3.1.351.0831
+--   em:        2026-12-07 11:39:03 BRT
+--   site:      Oracle Database 12c
+--   tipo:      Oracle Database 12c
+
+
+
+-- predefined type, no DDL - MDSYS.SDO_GEOMETRY
+
+-- predefined type, no DDL - XMLTYPE
+
+CREATE TABLE Alocacao_Instrutor 
+    ( 
+     Unidades_Id_Uni     NUMBER (10)  NOT NULL , 
+     Inicio              DATE  NOT NULL , 
+     Instrutor_Id_Instru NUMBER (10)  NOT NULL , 
+     Fim                 DATE 
+    ) 
+;
+
+COMMENT ON COLUMN Alocacao_Instrutor.Inicio IS 'Quando se iniciou na unidade' 
+;
+
+ALTER TABLE Alocacao_Instrutor 
+    ADD CONSTRAINT inicio_CK 
+    CHECK (Fim >=Inicio)
+;
+ALTER TABLE Alocacao_Instrutor 
+    ADD CONSTRAINT Alocacao_Instrutor_PK PRIMARY KEY ( Unidades_Id_Uni, Instrutor_Id_Instru, Inicio ) ;
+
+CREATE TABLE Alunos 
+    ( 
+     Id_Alunos          NUMBER (10)  NOT NULL , 
+     Nome               VARCHAR2 (100)  NOT NULL , 
+     Cpf                CHAR (11)  NOT NULL , 
+     Data_de_Nascimento DATE  NOT NULL , 
+     Telefone           VARCHAR2 (15)  NOT NULL , 
+     Email              VARCHAR2 (100)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Cpf_CK 
+    CHECK (REGEXP_LIKE(Cpf, '^[0-9]{11}$'))
+;
+
+
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Tel_CK 
+    CHECK (REGEXP_LIKE(Telefone, '^\([0-9]{2}\) 9?[0-9]{4}-[0-9]{4}$'))
+;
+
+
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Email_CK 
+    CHECK (REGEXP_LIKE(Email, '^[^@ ]+@[^@ ]+\.[^@ ]+$'))
+;
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Alunos_PK PRIMARY KEY ( Id_Alunos ) ;
+
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Alunos_Cpf_UN UNIQUE ( Cpf ) ;
+
+ALTER TABLE Alunos 
+    ADD CONSTRAINT Alunos_Email_UN UNIQUE ( Email ) ;
+
+CREATE TABLE ex_ficha 
+    ( 
+     Exercicios_Id_ex      NUMBER (10)  NOT NULL , 
+     Ficha_Treino_Id_Ficha NUMBER (10)  NOT NULL , 
+     Series                NUMBER (10)  NOT NULL , 
+     Repeticoes            NUMBER (10)  NOT NULL , 
+     Carga_Propria         NUMBER (10,2)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT Serie_CK 
+    CHECK (Series >0)
+;
+
+
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT Repet_CK 
+    CHECK (Repeticoes >0)
+;
+
+
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT carga_CK 
+    CHECK (Carga_Propria >=0)
+;
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT ex_ficha_PK PRIMARY KEY ( Exercicios_Id_ex, Ficha_Treino_Id_Ficha ) ;
+
+CREATE TABLE Exercicios 
+    ( 
+     Id_ex          NUMBER (10)  NOT NULL , 
+     Nome_Exercicio VARCHAR2 (255)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Exercicios 
+    ADD CONSTRAINT Exercicios_PK PRIMARY KEY ( Id_ex ) ;
+
+CREATE TABLE Ficha_Treino 
+    ( 
+     Id_Ficha            NUMBER (10)  NOT NULL , 
+     Data_criacao        DATE  NOT NULL , 
+     Objetivo            VARCHAR2 (255)  NOT NULL , 
+     Alunos_Id_Alunos    NUMBER (10)  NOT NULL , 
+     Instrutor_Id_Instru NUMBER (10)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Ficha_Treino 
+    ADD CONSTRAINT Ficha_Treino_PK PRIMARY KEY ( Id_Ficha ) ;
+
+CREATE TABLE Inscri_turma 
+    ( 
+     Data_Inscricao   DATE  NOT NULL , 
+     Alunos_Id_Alunos NUMBER (10)  NOT NULL , 
+     Turma_Id_Turma   NUMBER (10)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Inscri_turma 
+    ADD CONSTRAINT Inscri_turma_PK PRIMARY KEY ( Alunos_Id_Alunos, Turma_Id_Turma ) ;
+
+CREATE TABLE Instrutor 
+    ( 
+     Id_Instru         NUMBER (10)  NOT NULL , 
+     Nome_do_Instrutor VARCHAR2 (100)  NOT NULL , 
+     Cpf               CHAR (11)  NOT NULL , 
+     Cref              VARCHAR2 (11)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN Instrutor.Cref IS 'CREF 000000-G/UF' 
+;
+
+ALTER TABLE Instrutor 
+    ADD CONSTRAINT cpf_ins_CK 
+    CHECK (REGEXP_LIKE(Cpf, '^[0-9]{11}$'))
+;
+
+
+ALTER TABLE Instrutor 
+    ADD CONSTRAINT cref_CK 
+    CHECK (REGEXP_LIKE(Cref,'^[0-9]{6}-[A-Z]/[A-Z]{2}$'))
+;
+ALTER TABLE Instrutor 
+    ADD CONSTRAINT Instrutor_PK PRIMARY KEY ( Id_Instru ) ;
+
+ALTER TABLE Instrutor 
+    ADD CONSTRAINT Instrutor_Cpf_UN UNIQUE ( Cpf ) ;
+
+ALTER TABLE Instrutor 
+    ADD CONSTRAINT Instrutor_Cref_UN UNIQUE ( Cref ) ;
+
+CREATE TABLE Matricula 
+    ( 
+     Id_Matri         NUMBER (10)  NOT NULL , 
+     Data_inicio      DATE  NOT NULL , 
+     Data_fim         DATE  NOT NULL , 
+     Situacao         VARCHAR2 (100)  NOT NULL , 
+     Alunos_Id_Alunos NUMBER (10)  NOT NULL , 
+     Valor_Contratado NUMBER (10,2)  NOT NULL , 
+     Planos_Id_Plano  NUMBER (10)  NOT NULL , 
+     Unidades_Id_Uni  NUMBER (10)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Valor_cont_CK 
+    CHECK (Valor_Contratado >0)
+;
+
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Matri_CK 
+    CHECK (Data_Fim >= Data_inicio)
+;
+
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Situacao_CK 
+    CHECK (Situacao IN('ATIVA','CANCELADA','TRANCADA','VENCIDA'))
+;
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Matricula_PK PRIMARY KEY ( Id_Matri ) ;
+
+CREATE TABLE Modalidades 
+    ( 
+     Id_Mod               NUMBER (10)  NOT NULL , 
+     Nome_das_Modalidades VARCHAR2 (255)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Modalidades 
+    ADD CONSTRAINT Modalidades_PK PRIMARY KEY ( Id_Mod ) ;
+
+ALTER TABLE Modalidades 
+    ADD CONSTRAINT Moda_Nome_das_Modali_UN UNIQUE ( Nome_das_Modalidades ) ;
+
+CREATE TABLE Pagamentos 
+    ( 
+     Id_Pagamento       NUMBER (10)  NOT NULL , 
+     Data_Vencimento    DATE  NOT NULL , 
+     Data_do_Pagamento  DATE , 
+     Valor_pago         NUMBER (10,2) , 
+     Forma_de_Pagamento VARCHAR2 (100)  NOT NULL , 
+     Matricula_Id_Matri NUMBER (10)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Pagamentos 
+    ADD CONSTRAINT vp_CK 
+    CHECK (Valor_Pago >=0)
+;
+
+
+ALTER TABLE Pagamentos 
+    ADD CONSTRAINT FPAG_CK 
+    CHECK (Forma_de_Pagamento IN ('PIX','BOLETO','CARTAO','DINHEIRO'))
+;
+ALTER TABLE Pagamentos 
+    ADD CONSTRAINT Pagamentos_PK PRIMARY KEY ( Id_Pagamento ) ;
+
+CREATE TABLE Planos 
+    ( 
+     Id_Plano      NUMBER (10)  NOT NULL , 
+     Nome_Plano    VARCHAR2 (100)  NOT NULL , 
+     Valor_Plano   NUMBER (10,2)  NOT NULL , 
+     Duracao_Meses NUMBER (3)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN Planos.Nome_Plano IS 'Informar se é Mensal, Anual, Trimestral' 
+;
+
+ALTER TABLE Planos 
+    ADD CONSTRAINT ValorP_CK 
+    CHECK (Valor_Plano >0)
+;
+
+
+ALTER TABLE Planos 
+    ADD CONSTRAINT DuM_CK_ 
+    CHECK (Duracao_Meses > 0)
+;
+ALTER TABLE Planos 
+    ADD CONSTRAINT Planos_PK PRIMARY KEY ( Id_Plano ) ;
+
+ALTER TABLE Planos 
+    ADD CONSTRAINT Planos_Nome_Plano_UN UNIQUE ( Nome_Plano ) ;
+
+CREATE TABLE Turma 
+    ( 
+     Id_Turma            NUMBER (10)  NOT NULL , 
+     Dia_da_Semana       VARCHAR2 (100)  NOT NULL , 
+     Capacidade_Maxima   NUMBER (10)  NOT NULL , 
+     Unidades_Id_Uni     NUMBER (10)  NOT NULL , 
+     Modalidades_Id_Mod  NUMBER (10)  NOT NULL , 
+     Horario             DATE  NOT NULL , 
+     Instrutor_Id_Instru NUMBER (10)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Turma 
+    ADD CONSTRAINT cap_CK 
+    CHECK (Capacidade_Maxima > 0)
+;
+
+
+ALTER TABLE Turma 
+    ADD CONSTRAINT Turma_CK_2 
+    CHECK (Dia_da_Semana IN('SEGUNDA','TERCA','QUARTA','QUINTA','SEXTA','SABADO','DOMINGO'))
+;
+ALTER TABLE Turma 
+    ADD CONSTRAINT Turma_PK PRIMARY KEY ( Id_Turma ) ;
+
+CREATE TABLE Unidades 
+    ( 
+     Id_Uni   NUMBER (10)  NOT NULL , 
+     Nome     VARCHAR2 (100)  NOT NULL , 
+     Endereco VARCHAR2 (255)  NOT NULL , 
+     Cidade   VARCHAR2 (255)  NOT NULL , 
+     Telefone VARCHAR2 (15)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE Unidades 
+    ADD CONSTRAINT Telefone_CK 
+    CHECK (REGEXP_LIKE(Telefone, '^\([0-9]{2}\) 9?[0-9]{4}-[0-9]{4}$'))
+;
+ALTER TABLE Unidades 
+    ADD CONSTRAINT Unidades_PK PRIMARY KEY ( Id_Uni ) ;
+
+ALTER TABLE Alocacao_Instrutor 
+    ADD CONSTRAINT Aloc_Instr_Instru_FK FOREIGN KEY 
+    ( 
+     Instrutor_Id_Instru
+    ) 
+    REFERENCES Instrutor 
+    ( 
+     Id_Instru
+    ) 
+;
+
+ALTER TABLE Alocacao_Instrutor 
+    ADD CONSTRAINT Alocacao_Instrutor_Unidades_FK FOREIGN KEY 
+    ( 
+     Unidades_Id_Uni
+    ) 
+    REFERENCES Unidades 
+    ( 
+     Id_Uni
+    ) 
+;
+
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT ex_ficha_Exercicios_FK FOREIGN KEY 
+    ( 
+     Exercicios_Id_ex
+    ) 
+    REFERENCES Exercicios 
+    ( 
+     Id_ex
+    ) 
+;
+
+ALTER TABLE ex_ficha 
+    ADD CONSTRAINT ex_ficha_Ficha_Treino_FK FOREIGN KEY 
+    ( 
+     Ficha_Treino_Id_Ficha
+    ) 
+    REFERENCES Ficha_Treino 
+    ( 
+     Id_Ficha
+    ) 
+;
+
+ALTER TABLE Ficha_Treino 
+    ADD CONSTRAINT Ficha_Treino_Alunos_FK FOREIGN KEY 
+    ( 
+     Alunos_Id_Alunos
+    ) 
+    REFERENCES Alunos 
+    ( 
+     Id_Alunos
+    ) 
+;
+
+ALTER TABLE Ficha_Treino 
+    ADD CONSTRAINT Ficha_Treino_Instrutor_FK FOREIGN KEY 
+    ( 
+     Instrutor_Id_Instru
+    ) 
+    REFERENCES Instrutor 
+    ( 
+     Id_Instru
+    ) 
+;
+
+ALTER TABLE Inscri_turma 
+    ADD CONSTRAINT Inscri_turma_Alunos_FK FOREIGN KEY 
+    ( 
+     Alunos_Id_Alunos
+    ) 
+    REFERENCES Alunos 
+    ( 
+     Id_Alunos
+    ) 
+;
+
+ALTER TABLE Inscri_turma 
+    ADD CONSTRAINT Inscri_turma_Turma_FK FOREIGN KEY 
+    ( 
+     Turma_Id_Turma
+    ) 
+    REFERENCES Turma 
+    ( 
+     Id_Turma
+    ) 
+;
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Matricula_Alunos_FK FOREIGN KEY 
+    ( 
+     Alunos_Id_Alunos
+    ) 
+    REFERENCES Alunos 
+    ( 
+     Id_Alunos
+    ) 
+;
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Matricula_Planos_FK FOREIGN KEY 
+    ( 
+     Planos_Id_Plano
+    ) 
+    REFERENCES Planos 
+    ( 
+     Id_Plano
+    ) 
+;
+
+ALTER TABLE Matricula 
+    ADD CONSTRAINT Matricula_Unidades_FK FOREIGN KEY 
+    ( 
+     Unidades_Id_Uni
+    ) 
+    REFERENCES Unidades 
+    ( 
+     Id_Uni
+    ) 
+;
+
+ALTER TABLE Pagamentos 
+    ADD CONSTRAINT Pagamentos_Matricula_FK FOREIGN KEY 
+    ( 
+     Matricula_Id_Matri
+    ) 
+    REFERENCES Matricula 
+    ( 
+     Id_Matri
+    ) 
+;
+
+ALTER TABLE Turma 
+    ADD CONSTRAINT Turma_Instrutor_FK FOREIGN KEY 
+    ( 
+     Instrutor_Id_Instru
+    ) 
+    REFERENCES Instrutor 
+    ( 
+     Id_Instru
+    ) 
+;
+
+ALTER TABLE Turma 
+    ADD CONSTRAINT Turma_Modalidades_FK FOREIGN KEY 
+    ( 
+     Modalidades_Id_Mod
+    ) 
+    REFERENCES Modalidades 
+    ( 
+     Id_Mod
+    ) 
+;
+
+ALTER TABLE Turma 
+    ADD CONSTRAINT Turma_Unidades_FK FOREIGN KEY 
+    ( 
+     Unidades_Id_Uni
+    ) 
+    REFERENCES Unidades 
+    ( 
+     Id_Uni
+    ) 
+;
+
+CREATE SEQUENCE Alunos_Id_Alunos_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Alunos_Id_Alunos_TRG 
+BEFORE INSERT ON Alunos 
+FOR EACH ROW 
+WHEN (NEW.Id_Alunos IS NULL) 
+BEGIN 
+    :NEW.Id_Alunos := Alunos_Id_Alunos_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Exercicios_Id_ex_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Exercicios_Id_ex_TRG 
+BEFORE INSERT ON Exercicios 
+FOR EACH ROW 
+WHEN (NEW.Id_ex IS NULL) 
+BEGIN 
+    :NEW.Id_ex := Exercicios_Id_ex_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Ficha_Treino_Id_Ficha_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Ficha_Treino_Id_Ficha_TRG 
+BEFORE INSERT ON Ficha_Treino 
+FOR EACH ROW 
+WHEN (NEW.Id_Ficha IS NULL) 
+BEGIN 
+    :NEW.Id_Ficha := Ficha_Treino_Id_Ficha_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Instrutor_Id_Instru_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Instrutor_Id_Instru_TRG 
+BEFORE INSERT ON Instrutor 
+FOR EACH ROW 
+WHEN (NEW.Id_Instru IS NULL) 
+BEGIN 
+    :NEW.Id_Instru := Instrutor_Id_Instru_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Matricula_Id_Matri_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Matricula_Id_Matri_TRG 
+BEFORE INSERT ON Matricula 
+FOR EACH ROW 
+WHEN (NEW.Id_Matri IS NULL) 
+BEGIN 
+    :NEW.Id_Matri := Matricula_Id_Matri_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Modalidades_Id_Mod_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Modalidades_Id_Mod_TRG 
+BEFORE INSERT ON Modalidades 
+FOR EACH ROW 
+WHEN (NEW.Id_Mod IS NULL) 
+BEGIN 
+    :NEW.Id_Mod := Modalidades_Id_Mod_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Pagamentos_Id_Pagamento_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Pagamentos_Id_Pagamento_TRG 
+BEFORE INSERT ON Pagamentos 
+FOR EACH ROW 
+WHEN (NEW.Id_Pagamento IS NULL) 
+BEGIN 
+    :NEW.Id_Pagamento := Pagamentos_Id_Pagamento_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Planos_Id_Plano_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Planos_Id_Plano_TRG 
+BEFORE INSERT ON Planos 
+FOR EACH ROW 
+WHEN (NEW.Id_Plano IS NULL) 
+BEGIN 
+    :NEW.Id_Plano := Planos_Id_Plano_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Turma_Id_Turma_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Turma_Id_Turma_TRG 
+BEFORE INSERT ON Turma 
+FOR EACH ROW 
+WHEN (NEW.Id_Turma IS NULL) 
+BEGIN 
+    :NEW.Id_Turma := Turma_Id_Turma_SEQ.NEXTVAL; 
+END;
+/
+
+CREATE SEQUENCE Unidades_Id_Uni_SEQ 
+START WITH 1 
+    NOCACHE 
+    ORDER ;
+
+CREATE OR REPLACE TRIGGER Unidades_Id_Uni_TRG 
+BEFORE INSERT ON Unidades 
+FOR EACH ROW 
+WHEN (NEW.Id_Uni IS NULL) 
+BEGIN 
+    :NEW.Id_Uni := Unidades_Id_Uni_SEQ.NEXTVAL; 
+END;
+/
+
+
+
+-- Relatório do Resumo do Oracle SQL Developer Data Modeler: 
+-- 
+-- CREATE TABLE                            13
+-- CREATE INDEX                             0
+-- ALTER TABLE                             53
+-- CREATE VIEW                              0
+-- ALTER VIEW                               0
+-- CREATE PACKAGE                           0
+-- CREATE PACKAGE BODY                      0
+-- CREATE PROCEDURE                         0
+-- CREATE FUNCTION                          0
+-- CREATE TRIGGER                          10
+-- ALTER TRIGGER                            0
+-- CREATE COLLECTION TYPE                   0
+-- CREATE STRUCTURED TYPE                   0
+-- CREATE STRUCTURED TYPE BODY              0
+-- CREATE CLUSTER                           0
+-- CREATE CONTEXT                           0
+-- CREATE DATABASE                          0
+-- CREATE DIMENSION                         0
+-- CREATE DIRECTORY                         0
+-- CREATE DISK GROUP                        0
+-- CREATE ROLE                              0
+-- CREATE ROLLBACK SEGMENT                  0
+-- CREATE SEQUENCE                         10
+-- CREATE MATERIALIZED VIEW                 0
+-- CREATE MATERIALIZED VIEW LOG             0
+-- CREATE SYNONYM                           0
+-- CREATE TABLESPACE                        0
+-- CREATE USER                              0
+-- 
+-- DROP TABLESPACE                          0
+-- DROP DATABASE                            0
+-- 
+-- REDACTION POLICY                         0
+-- TSDP POLICY                              0
+-- 
+-- ORDS DROP SCHEMA                         0
+-- ORDS ENABLE SCHEMA                       0
+-- ORDS ENABLE OBJECT                       0
+-- 
+-- ERRORS                                   0
+-- WARNINGS                                 0
